@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoco - Selector de Paletas de Color</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f8f7f4;color:#1a1a1a;line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* Header */
+.page-header{background:#1B4332;color:#fff;padding:32px 0;text-align:center}
+.page-header h1{font-family:'Playfair Display',serif;font-size:36px;font-weight:800;margin-bottom:6px}
+.page-header h1 em{color:#E8B84B;font-style:normal}
+.page-header p{font-size:15px;opacity:.8;max-width:600px;margin:0 auto}
+
+/* Palette Grid */
+.palettes-section{padding:40px 0}
+.palettes-section>h2{font-family:'Playfair Display',serif;font-size:26px;text-align:center;margin-bottom:8px;color:#1a1a1a}
+.palettes-section>p{text-align:center;color:#777;font-size:14px;margin-bottom:32px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:20px;margin-bottom:40px}
+
+.palette-card{background:#fff;border:2px solid #e8e6e1;border-radius:16px;overflow:hidden;transition:.3s;cursor:pointer;position:relative}
+.palette-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.1)}
+.palette-card.selected{border-color:#1B4332;box-shadow:0 0 0 3px rgba(27,67,50,.2)}
+.palette-card.selected::after{content:'✓ SELECCIONADA';position:absolute;top:12px;right:12px;background:#1B4332;color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:50px;letter-spacing:.5px;z-index:5}
+
+.palette-name{padding:16px 18px 0;font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#1a1a1a}
+.palette-vibe{padding:2px 18px 12px;font-size:12px;color:#888;font-style:italic}
+
+.color-strip{display:flex;height:56px;margin:0 18px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.color-swatch{flex:1;position:relative;display:flex;align-items:center;justify-content:center;transition:.2s}
+.color-swatch:hover{flex:1.4}
+.color-swatch .label{font-size:8px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.4);opacity:0;transition:.2s;text-align:center;line-height:1.2}
+.color-swatch:hover .label{opacity:1}
+.color-hex{font-size:9px;font-weight:600;opacity:.7;margin-top:1px}
+
+.palette-dist{padding:14px 18px;font-size:11px;color:#666;line-height:1.6}
+.palette-dist strong{color:#333}
+
+.dist-bars{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden;margin:8px 18px}
+.dist-bar{border-radius:4px}
+
+/* Preview Section */
+.preview-title{font-family:'Playfair Display',serif;font-size:26px;text-align:center;margin:40px 0 8px;color:#1a1a1a}
+.preview-subtitle{text-align:center;color:#777;font-size:14px;margin-bottom:28px}
+
+.preview-box{background:#fff;border:1px solid #e8e6e1;border-radius:20px;overflow:hidden;margin-bottom:40px;box-shadow:0 4px 20px rgba(0,0,0,.05)}
+
+/* Mini Store Preview */
+.prev-topbar{padding:6px 20px;font-size:11px;display:flex;justify-content:space-between;color:rgba(255,255,255,.8)}
+.prev-header{padding:12px 20px;display:flex;align-items:center;gap:16px;border-bottom:1px solid rgba(0,0,0,.06)}
+.prev-logo{font-family:'Playfair Display',serif;font-size:24px;font-weight:800}
+.prev-search{flex:1;height:36px;border-radius:50px;border:2px solid #e0e0e0;display:flex;align-items:center;padding:0 14px;font-size:12px;color:#999}
+.prev-search-btn{width:28px;height:28px;border-radius:50%;border:none;color:#fff;font-size:11px;margin-left:auto}
+.prev-nav{padding:0 20px;display:flex;gap:0}
+.prev-nav-item{padding:10px 14px;font-size:12px;font-weight:500;color:rgba(255,255,255,.7);border-bottom:2px solid transparent}
+.prev-nav-item.active{border-bottom-color:currentColor;color:#fff;font-weight:600}
+.prev-hero{padding:32px 24px;color:#fff;position:relative;overflow:hidden}
+.prev-hero h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;margin-bottom:6px;position:relative;z-index:1}
+.prev-hero p{font-size:12px;opacity:.85;margin-bottom:14px;position:relative;z-index:1}
+.prev-hero-btn{padding:8px 20px;border:none;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;position:relative;z-index:1}
+.prev-hero-btn2{padding:8px 20px;border:1.5px solid rgba(255,255,255,.3);border-radius:50px;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);margin-left:8px;cursor:pointer;position:relative;z-index:1}
+.prev-hero::after{content:'🛒';position:absolute;right:30px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.1}
+
+.prev-products{padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.prev-prod{border:1px solid #eee;border-radius:10px;overflow:hidden;background:#fff}
+.prev-prod-img{height:80px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.prev-prod-info{padding:8px}
+.prev-prod-name{font-size:10px;font-weight:600;line-height:1.3;margin-bottom:3px;color:#333}
+.prev-prod-price{font-size:14px;font-weight:700}
+.prev-prod-btn{width:100%;border:none;padding:5px;border-radius:6px;font-size:10px;font-weight:600;color:#fff;margin-top:5px;cursor:pointer}
+
+.prev-footer{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:rgba(255,255,255,.6)}
+.prev-footer .flogo{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff}
+
+/* Distribution Guide */
+.dist-guide{background:#fff;border:1px solid #e8e6e1;border-radius:16px;padding:24px;margin-bottom:20px}
+.dist-guide h3{font-family:'Playfair Display',serif;font-size:16px;color:#333;margin-bottom:12px}
+.dist-item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.dist-item:last-child{border:none}
+.dist-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.1)}
+.dist-pct{font-size:22px;font-weight:800;width:50px;text-align:right;color:#333}
+.dist-label{font-size:12px;font-weight:600;color:#555}
+.dist-desc{font-size:11px;color:#999;margin-top:1px}
+
+/* Responsive */
+@media(max-width:768px){
+  .palette-grid{grid-template-columns:1fr}
+  .prev-products{grid-template-columns:repeat(2,1fr)}
+  .page-header h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="container">
+    <h1>Z<em>o</em>co — Paletas de Color</h1>
+    <p>Selecciona una paleta para ver cómo se vería aplicada en tu tienda. Cada opción incluye su distribución recomendada.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="palettes-section">
+    <h2>12 Paletas Diseñadas para Zoco</h2>
+    <p>Haz clic en cualquier paleta para ver la vista previa en tiempo real</p>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </div>
+
+  <h2 class="preview-title" id="previewTitle">Vista Previa: Selecciona una paleta ↑</h2>
+  <p class="preview-subtitle" id="previewSub">Así se vería tu tienda con los colores aplicados</p>
+  <div class="preview-box" id="previewBox" style="display:none"></div>
+
+  <div id="distGuide" style="display:none"></div>
+</div>
+
+<script>
+const PALETTES = [
+  {
+    id: "original",
+    name: "Mostaza & Verde Bosque",
+    vibe: "Actual — Orgánico, confiable, dominicano",
+    colors: [
+      { hex: "#1B4332", name: "Verde Bosque", role: "Primario", pct: 40 },
+      { hex: "#C8961E", name: "Mostaza Dorado", role: "Acento", pct: 15 },
+      { hex: "#FDFAF3", name: "Crema Cálido", role: "Fondo", pct: 35 },
+      { hex: "#FFFFFF", name: "Blanco Puro", role: "Superficie", pct: 8 },
+      { hex: "#2D6A4F", name: "Verde Medio", role: "Hover/Secundario", pct: 2 }
+    ],
+    dist: "Verde bosque domina header, nav y botones. Mostaza para CTAs principales, badges y acentos. Crema como fondo general.",
+    where: {
+      topbar: "#1B4332", header_bg: "#FFFFFF", header_text: "#1B4332", logo_accent: "#C8961E",
+      nav: "#1B4332", nav_active: "#C8961E", search_btn: "#C8961E",
+      hero: "linear-gradient(135deg,#1B4332,#2D6A4F)", hero_btn: "#C8961E", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#FDFAF3,#F5EDDA)",
+      price: "#1B4332", btn_primary: "#1B4332", btn_text: "#fff",
+      footer: "#1B4332", body_bg: "#FDFAF3"
+    }
+  },
+  {
+    id: "tropical",
+    name: "Tropical Vibrante",
+    vibe: "Energético, caribeño, llamativo — ideal para público joven",
+    colors: [
+      { hex: "#E63946", name: "Rojo Tropical", role: "Primario", pct: 30 },
+      { hex: "#F4A261", name: "Naranja Mango", role: "Acento Cálido", pct: 15 },
+      { hex: "#2A9D8F", name: "Verde Turquesa", role: "Secundario", pct: 20 },
+      { hex: "#FFF8F0", name: "Arena Claro", role: "Fondo", pct: 30 },
+      { hex: "#264653", name: "Azul Profundo", role: "Texto/Footer", pct: 5 }
+    ],
+    dist: "Rojo tropical para CTA y ofertas. Turquesa en nav y header. Naranja mango para highlights. Arena como fondo suave.",
+    where: {
+      topbar: "#264653", header_bg: "#FFFFFF", header_text: "#264653", logo_accent: "#E63946",
+      nav: "#2A9D8F", nav_active: "#F4A261", search_btn: "#E63946",
+      hero: "linear-gradient(135deg,#264653,#2A9D8F)", hero_btn: "#E63946", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#FFF8F0,#FFE8D6)",
+      price: "#E63946", btn_primary: "#2A9D8F", btn_text: "#fff",
+      footer: "#264653", body_bg: "#FFF8F0"
+    }
+  },
+  {
+    id: "oceano",
+    name: "Océano Dominicano",
+    vibe: "Fresco, premium, confianza — ideal para electrónica y hogar",
+    colors: [
+      { hex: "#003566", name: "Azul Océano", role: "Primario", pct: 35 },
+      { hex: "#FFC300", name: "Amarillo Sol", role: "Acento CTA", pct: 15 },
+      { hex: "#0077B6", name: "Azul Cielo", role: "Secundario", pct: 15 },
+      { hex: "#F8F9FA", name: "Gris Perla", role: "Fondo", pct: 30 },
+      { hex: "#001D3D", name: "Azul Noche", role: "Footer/Texto", pct: 5 }
+    ],
+    dist: "Azul océano para estructura principal. Amarillo sol como CTA que resalta. Azul cielo para hovers y elementos secundarios.",
+    where: {
+      topbar: "#001D3D", header_bg: "#FFFFFF", header_text: "#003566", logo_accent: "#FFC300",
+      nav: "#003566", nav_active: "#FFC300", search_btn: "#FFC300",
+      hero: "linear-gradient(135deg,#001D3D,#003566,#0077B6)", hero_btn: "#FFC300", hero_btn_text: "#001D3D",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#F8F9FA,#E9ECEF)",
+      price: "#003566", btn_primary: "#003566", btn_text: "#fff",
+      footer: "#001D3D", body_bg: "#F8F9FA"
+    }
+  },
+  {
+    id: "fuego",
+    name: "Fuego & Carbón",
+    vibe: "Audaz, urgencia, ofertas agresivas — estilo Black Friday",
+    colors: [
+      { hex: "#1A1A2E", name: "Carbón Oscuro", role: "Primario", pct: 35 },
+      { hex: "#E94560", name: "Rojo Fuego", role: "Acento CTA", pct: 20 },
+      { hex: "#F5F5F5", name: "Gris Claro", role: "Fondo", pct: 30 },
+      { hex: "#16213E", name: "Azul Noche", role: "Secundario", pct: 10 },
+      { hex: "#FFFFFF", name: "Blanco", role: "Superficie", pct: 5 }
+    ],
+    dist: "Tema oscuro en header y nav que hace resaltar el rojo fuego en botones CTA. Crea urgencia de compra. Ideal para promociones.",
+    where: {
+      topbar: "#1A1A2E", header_bg: "#1A1A2E", header_text: "#FFFFFF", logo_accent: "#E94560",
+      nav: "#16213E", nav_active: "#E94560", search_btn: "#E94560",
+      hero: "linear-gradient(135deg,#1A1A2E,#16213E)", hero_btn: "#E94560", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#F5F5F5,#EBEBEB)",
+      price: "#E94560", btn_primary: "#E94560", btn_text: "#fff",
+      footer: "#1A1A2E", body_bg: "#F5F5F5"
+    }
+  },
+  {
+    id: "nature",
+    name: "Naturaleza Fresca",
+    vibe: "Saludable, orgánico, sostenible — ideal para alimentos y farmacia",
+    colors: [
+      { hex: "#2D6A4F", name: "Verde Esmeralda", role: "Primario", pct: 30 },
+      { hex: "#95D5B2", name: "Verde Menta", role: "Acento Suave", pct: 15 },
+      { hex: "#D8F3DC", name: "Verde Pálido", role: "Fondo Secciones", pct: 15 },
+      { hex: "#40916C", name: "Verde Medio", role: "Secundario", pct: 10 },
+      { hex: "#FEFAE0", name: "Crema Natural", role: "Fondo", pct: 30 }
+    ],
+    dist: "Monocromático en verdes con variación de tonalidades. El crema natural suaviza. Transmite frescura y salud en cada sección.",
+    where: {
+      topbar: "#2D6A4F", header_bg: "#FFFFFF", header_text: "#2D6A4F", logo_accent: "#40916C",
+      nav: "#2D6A4F", nav_active: "#95D5B2", search_btn: "#40916C",
+      hero: "linear-gradient(135deg,#2D6A4F,#40916C,#52B788)", hero_btn: "#95D5B2", hero_btn_text: "#1B4332",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#D8F3DC,#B7E4C7)",
+      price: "#2D6A4F", btn_primary: "#2D6A4F", btn_text: "#fff",
+      footer: "#1B4332", body_bg: "#FEFAE0"
+    }
+  },
+  {
+    id: "luxury",
+    name: "Lujo Dorado",
+    vibe: "Premium, exclusivo, aspiracional — para clientes de alto valor",
+    colors: [
+      { hex: "#1C1C1C", name: "Negro Elegante", role: "Primario", pct: 30 },
+      { hex: "#D4AF37", name: "Dorado Real", role: "Acento Lujoso", pct: 20 },
+      { hex: "#F5F0E8", name: "Marfil", role: "Fondo", pct: 35 },
+      { hex: "#333333", name: "Gris Oscuro", role: "Texto", pct: 10 },
+      { hex: "#FFFFFF", name: "Blanco", role: "Superficie", pct: 5 }
+    ],
+    dist: "Negro y dorado crean sensación premium. El marfil como fondo le da calidez. Dorado solo en elementos clave para no saturar.",
+    where: {
+      topbar: "#1C1C1C", header_bg: "#FFFFFF", header_text: "#1C1C1C", logo_accent: "#D4AF37",
+      nav: "#1C1C1C", nav_active: "#D4AF37", search_btn: "#D4AF37",
+      hero: "linear-gradient(135deg,#1C1C1C,#333333)", hero_btn: "#D4AF37", hero_btn_text: "#1C1C1C",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#F5F0E8,#E8E0D0)",
+      price: "#1C1C1C", btn_primary: "#1C1C1C", btn_text: "#D4AF37",
+      footer: "#1C1C1C", body_bg: "#F5F0E8"
+    }
+  },
+  {
+    id: "sunset",
+    name: "Atardecer Caribeño",
+    vibe: "Cálido, acogedor, emotivo — conecta con la cultura dominicana",
+    colors: [
+      { hex: "#D35400", name: "Naranja Atardecer", role: "Primario", pct: 25 },
+      { hex: "#F39C12", name: "Ámbar Dorado", role: "Acento", pct: 15 },
+      { hex: "#2C3E50", name: "Azul Carbón", role: "Texto/Header", pct: 25 },
+      { hex: "#FFF5EB", name: "Melocotón Claro", role: "Fondo", pct: 30 },
+      { hex: "#E74C3C", name: "Coral", role: "Ofertas/Badges", pct: 5 }
+    ],
+    dist: "Naranjas cálidos dominan CTAs. Azul carbón estabiliza en textos y estructura. Fondo melocotón da calidez sin cansar la vista.",
+    where: {
+      topbar: "#2C3E50", header_bg: "#FFFFFF", header_text: "#2C3E50", logo_accent: "#D35400",
+      nav: "#2C3E50", nav_active: "#F39C12", search_btn: "#D35400",
+      hero: "linear-gradient(135deg,#2C3E50,#34495E)", hero_btn: "#D35400", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#FFF5EB,#FFE8D6)",
+      price: "#D35400", btn_primary: "#D35400", btn_text: "#fff",
+      footer: "#2C3E50", body_bg: "#FFF5EB"
+    }
+  },
+  {
+    id: "royal",
+    name: "Azul Royal & Ámbar",
+    vibe: "Profesional, confiable, institucional — transmite seguridad",
+    colors: [
+      { hex: "#1D3557", name: "Azul Royal", role: "Primario", pct: 35 },
+      { hex: "#E9C46A", name: "Ámbar Cálido", role: "Acento CTA", pct: 15 },
+      { hex: "#457B9D", name: "Azul Medio", role: "Secundario", pct: 15 },
+      { hex: "#F1FAEE", name: "Menta Hielo", role: "Fondo", pct: 30 },
+      { hex: "#A8DADC", name: "Turquesa Suave", role: "Secciones", pct: 5 }
+    ],
+    dist: "Azul royal da solidez y confianza. Ámbar cálido rompe la seriedad en CTAs. Turquesa suave para secciones destacadas.",
+    where: {
+      topbar: "#1D3557", header_bg: "#FFFFFF", header_text: "#1D3557", logo_accent: "#E9C46A",
+      nav: "#1D3557", nav_active: "#E9C46A", search_btn: "#E9C46A",
+      hero: "linear-gradient(135deg,#1D3557,#457B9D)", hero_btn: "#E9C46A", hero_btn_text: "#1D3557",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#F1FAEE,#A8DADC30)",
+      price: "#1D3557", btn_primary: "#1D3557", btn_text: "#fff",
+      footer: "#1D3557", body_bg: "#F1FAEE"
+    }
+  },
+  {
+    id: "terra",
+    name: "Terracota & Oliva",
+    vibe: "Artesanal, rústico, auténtico — ideal para productos locales",
+    colors: [
+      { hex: "#BC6C25", name: "Terracota", role: "Primario", pct: 25 },
+      { hex: "#606C38", name: "Verde Oliva", role: "Secundario", pct: 20 },
+      { hex: "#DDA15E", name: "Miel Suave", role: "Acento", pct: 15 },
+      { hex: "#FEFAE0", name: "Trigo Claro", role: "Fondo", pct: 35 },
+      { hex: "#283618", name: "Verde Oscuro", role: "Texto/Footer", pct: 5 }
+    ],
+    dist: "Terracota y oliva crean sensación artesanal dominicana. Miel suave para badges. Fondo trigo da calidez mediterránea/caribeña.",
+    where: {
+      topbar: "#283618", header_bg: "#FFFFFF", header_text: "#283618", logo_accent: "#BC6C25",
+      nav: "#606C38", nav_active: "#DDA15E", search_btn: "#BC6C25",
+      hero: "linear-gradient(135deg,#283618,#606C38)", hero_btn: "#BC6C25", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#FEFAE0,#F0E6C8)",
+      price: "#BC6C25", btn_primary: "#606C38", btn_text: "#fff",
+      footer: "#283618", body_bg: "#FEFAE0"
+    }
+  },
+  {
+    id: "modern",
+    name: "Moderno Minimalista",
+    vibe: "Limpio, tech, sofisticado — estilo Amazon/mercados modernos",
+    colors: [
+      { hex: "#131921", name: "Negro Azulado", role: "Primario", pct: 25 },
+      { hex: "#FF9900", name: "Naranja Eléctrico", role: "Acento CTA", pct: 15 },
+      { hex: "#232F3E", name: "Gris Acero", role: "Secundario", pct: 15 },
+      { hex: "#EAEDED", name: "Gris Ultra Claro", role: "Fondo", pct: 35 },
+      { hex: "#FFFFFF", name: "Blanco", role: "Cards", pct: 10 }
+    ],
+    dist: "Estructura oscura con naranja eléctrico que guía al usuario a los CTAs. Estilo marketplace global pero con personalidad local.",
+    where: {
+      topbar: "#131921", header_bg: "#232F3E", header_text: "#FFFFFF", logo_accent: "#FF9900",
+      nav: "#131921", nav_active: "#FF9900", search_btn: "#FF9900",
+      hero: "linear-gradient(135deg,#131921,#232F3E)", hero_btn: "#FF9900", hero_btn_text: "#131921",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#EAEDED,#E0E0E0)",
+      price: "#131921", btn_primary: "#FF9900", btn_text: "#131921",
+      footer: "#131921", body_bg: "#EAEDED"
+    }
+  },
+  {
+    id: "fiesta",
+    name: "Fiesta Dominicana",
+    vibe: "Alegre, popular, festivo — conecta con la calle y el merengue",
+    colors: [
+      { hex: "#D90429", name: "Rojo Pasión", role: "Primario CTA", pct: 20 },
+      { hex: "#002855", name: "Azul Bandera", role: "Header/Nav", pct: 30 },
+      { hex: "#FFD700", name: "Amarillo Fiesta", role: "Acento", pct: 15 },
+      { hex: "#FFF8F0", name: "Blanco Cálido", role: "Fondo", pct: 30 },
+      { hex: "#EF233C", name: "Rojo Claro", role: "Hover", pct: 5 }
+    ],
+    dist: "Inspirada en la bandera RD. Azul da estructura, rojo genera acción, amarillo celebra. Alta energía para mercado masivo.",
+    where: {
+      topbar: "#002855", header_bg: "#FFFFFF", header_text: "#002855", logo_accent: "#D90429",
+      nav: "#002855", nav_active: "#FFD700", search_btn: "#D90429",
+      hero: "linear-gradient(135deg,#002855,#003875)", hero_btn: "#D90429", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#FFF8F0,#FFF0E0)",
+      price: "#D90429", btn_primary: "#D90429", btn_text: "#fff",
+      footer: "#002855", body_bg: "#FFF8F0"
+    }
+  },
+  {
+    id: "sage",
+    name: "Salvia & Terracota Suave",
+    vibe: "Zen, equilibrado, premium accesible — para público femenino",
+    colors: [
+      { hex: "#5F7161", name: "Salvia", role: "Primario", pct: 30 },
+      { hex: "#D98E73", name: "Terracota Suave", role: "Acento CTA", pct: 15 },
+      { hex: "#EAE0D5", name: "Beige Arena", role: "Fondo", pct: 35 },
+      { hex: "#7D8471", name: "Salvia Media", role: "Secundario", pct: 10 },
+      { hex: "#3C4A3E", name: "Verde Musgo", role: "Texto/Footer", pct: 10 }
+    ],
+    dist: "Tonos tierra suaves que no cansan. Salvia da confianza sin ser agresivo. Terracota guía la mirada a los CTAs con elegancia.",
+    where: {
+      topbar: "#3C4A3E", header_bg: "#FFFFFF", header_text: "#3C4A3E", logo_accent: "#D98E73",
+      nav: "#5F7161", nav_active: "#D98E73", search_btn: "#D98E73",
+      hero: "linear-gradient(135deg,#3C4A3E,#5F7161)", hero_btn: "#D98E73", hero_btn_text: "#fff",
+      card_bg: "#FFFFFF", card_img_bg: "linear-gradient(135deg,#EAE0D5,#DDD4C8)",
+      price: "#3C4A3E", btn_primary: "#5F7161", btn_text: "#fff",
+      footer: "#3C4A3E", body_bg: "#EAE0D5"
+    }
+  }
+];
+
+let selectedPalette = null;
+
+function renderPalettes() {
+  document.getElementById("paletteGrid").innerHTML = PALETTES.map(p => `
+    <div class="palette-card ${selectedPalette===p.id?'selected':''}" onclick="selectPalette('${p.id}')">
+      <div class="palette-name">${p.name}</div>
+      <div class="palette-vibe">${p.vibe}</div>
+      <div class="color-strip">
+        ${p.colors.map(c => `<div class="color-swatch" style="background:${c.hex};flex:${c.pct}"><span class="label">${c.name}<br><span class="color-hex">${c.hex}</span></span></div>`).join("")}
+      </div>
+      <div class="dist-bars">
+        ${p.colors.map(c => `<div class="dist-bar" style="background:${c.hex};flex:${c.pct}"></div>`).join("")}
+      </div>
+      <div class="palette-dist"><strong>Distribución:</strong> ${p.dist}</div>
+    </div>
+  `).join("");
+}
+
+function selectPalette(id) {
+  selectedPalette = id;
+  renderPalettes();
+  const p = PALETTES.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById("previewTitle").textContent = "Vista Previa: " + p.name;
+  document.getElementById("previewSub").textContent = p.vibe;
+  document.getElementById("previewBox").style.display = "block";
+  document.getElementById("distGuide").style.display = "block";
+
+  const w = p.where;
+  document.getElementById("previewBox").innerHTML = `
+    <div class="prev-topbar" style="background:${w.topbar}">
+      <span>📍 Envíos a todo RD | 📞 809-555-ZOCO</span>
+      <span>🚚 Envío gratis en compras > RD$3,000</span>
+    </div>
+    <div class="prev-header" style="background:${w.header_bg}">
+      <div class="prev-logo" style="color:${w.header_text}">Z<em style="color:${w.logo_accent};font-style:normal">o</em>co</div>
+      <div class="prev-search">Buscar productos, marcas, categorías...
+        <div class="prev-search-btn" style="background:${w.search_btn}">🔍</div>
+      </div>
+      <div style="display:flex;gap:8px;font-size:12px;color:${w.header_text}">
+        <span>👤 Ingresar</span>
+        <span>📦 Pedidos</span>
+        <span>🛒 Carrito</span>
+      </div>
+    </div>
+    <div class="prev-nav" style="background:${w.nav}">
+      <div class="prev-nav-item">☰ Departamentos</div>
+      <div class="prev-nav-item active" style="border-bottom-color:${w.nav_active};color:${w.nav_active}">Inicio</div>
+      <div class="prev-nav-item">Tienda</div>
+      <div class="prev-nav-item">Al Mayor</div>
+      <div class="prev-nav-item">Delivery</div>
+      <div class="prev-nav-item">Pedidos</div>
+    </div>
+    <div class="prev-hero" style="background:${w.hero}">
+      <h2>Todo lo que necesitas, al <em style="color:${w.nav_active};font-style:normal">mejor precio</em></h2>
+      <p>Compra al por mayor y al detalle con envío a todo el país.</p>
+      <button class="prev-hero-btn" style="background:${w.hero_btn};color:${w.hero_btn_text}">Comprar Ahora →</button>
+      <button class="prev-hero-btn2">Al Por Mayor</button>
+    </div>
+    <div style="padding:16px 20px;background:${w.body_bg}">
+      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:${w.header_text};margin-bottom:12px">Productos <em style="color:${w.logo_accent};font-style:normal">Destacados</em></div>
+      <div class="prev-products">
+        ${[{e:"🌾",n:"Arroz La Garza 5lb",pr:"RD$325"},{e:"☕",n:"Café Santo Domingo",pr:"RD$280"},{e:"📺",n:"Smart TV Samsung 55\"",pr:"RD$28,500"},{e:"🍺",n:"Presidente Caja 24u",pr:"RD$1,295"}].map(x => `
+          <div class="prev-prod">
+            <div class="prev-prod-img" style="background:${w.card_img_bg}">${x.e}</div>
+            <div class="prev-prod-info">
+              <div class="prev-prod-name">${x.n}</div>
+              <div class="prev-prod-price" style="color:${w.price}">${x.pr}</div>
+              <button class="prev-prod-btn" style="background:${w.btn_primary};color:${w.btn_text}">+ Agregar</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+    <div class="prev-footer" style="background:${w.footer}">
+      <div class="flogo">Z<em style="color:${w.nav_active};font-style:normal">o</em>co</div>
+      <span>© 2025 Zoco · Santo Domingo, RD</span>
+    </div>
+  `;
+
+  document.getElementById("distGuide").innerHTML = `
+    <div class="dist-guide">
+      <h3>📐 Distribución de Colores — ${p.name}</h3>
+      ${p.colors.map(c => `
+        <div class="dist-item">
+          <div class="dist-dot" style="background:${c.hex}"></div>
+          <div class="dist-pct">${c.pct}%</div>
+          <div>
+            <div class="dist-label">${c.name} — ${c.role}</div>
+            <div class="dist-desc">${c.hex}</div>
+          </div>
+        </div>
+      `).join("")}
+      <div style="margin-top:16px;padding:14px;background:#f8f7f4;border-radius:10px;font-size:12px;color:#666;line-height:1.7">
+        <strong style="color:#333">💡 Recomendación de aplicación:</strong><br>${p.dist}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("previewBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+renderPalettes();
+</script>
+</body>
+</html>
